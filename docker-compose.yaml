@@ -1,0 +1,41 @@
+services:
+  app:
+    build: .
+    ports:
+      - "${APP_PORT:-8000}:80"
+    env_file:
+      - .env
+    volumes:
+      - ./:/var/www/html:Z
+    depends_on:
+      database:
+        condition: service_healthy
+
+  database:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${DB_NAME}
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+    # Sem "ports": o PHP acessa o banco pela rede interna do Docker (host "database").
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -p$$MYSQL_ROOT_PASSWORD"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Apenas para desenvolvimento; acessível somente pela própria máquina.
+  phpmyadmin:
+    image: phpmyadmin:latest
+    ports:
+      - "127.0.0.1:${PHPMYADMIN_PORT:-8080}:80"
+    environment:
+      PMA_HOST: database
+    depends_on:
+      - database
+
+volumes:
+  mysql_data:
