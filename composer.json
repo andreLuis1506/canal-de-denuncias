@@ -10,6 +10,12 @@
         "friendsofphp/php-cs-fixer": "^3.95",
         "phpstan/phpstan": "^2.3"
     },
+    "scripts": {
+        "migrate": "phinx migrate",
+        "migrate:rollback": "phinx rollback",
+        "migrate:status": "phinx status",
+        "seed": "phinx seed:run"
+    },
     "license": "proprietary",
     "autoload": {
         "psr-4": {
