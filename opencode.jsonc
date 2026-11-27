@@ -1,0 +1,167 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+
+  // Regras do projeto para qualquer agente (o AGENTS.md é pessoal e fica fora do git).
+  "instructions": [".opencode/instructions/*.md"],
+
+  // Mascara segredos antes de chegarem ao modelo. É a segunda camada: as regras abaixo
+  // são a primeira, mas listas de bloqueio por padrão de texto sempre têm brechas.
+  "plugins": ["./.opencode/lib/secret-redactor"],
+
+  // A última regra que casa vence. Por isso a ordem é:
+  // padrão amplo → liberações → bloqueios (que não podem ser desfeitos por "Allow always").
+  "permissions": [
+    // ---------------------------------------------------------------------------
+    // Terminal: pergunta por padrão e libera só o que é rotina e não altera nada sensível.
+    // ---------------------------------------------------------------------------
+    { "action": "shell", "resource": "*", "effect": "ask" },
+
+    { "action": "shell", "resource": "git status *", "effect": "allow" },
+    { "action": "shell", "resource": "git diff *", "effect": "allow" },
+    { "action": "shell", "resource": "git log *", "effect": "allow" },
+    { "action": "shell", "resource": "git show *", "effect": "allow" },
+    { "action": "shell", "resource": "git blame *", "effect": "allow" },
+    { "action": "shell", "resource": "git rev-parse *", "effect": "allow" },
+    { "action": "shell", "resource": "git add *", "effect": "allow" },
+    { "action": "shell", "resource": "ls *", "effect": "allow" },
+    { "action": "shell", "resource": "pwd *", "effect": "allow" },
+    { "action": "shell", "resource": "which *", "effect": "allow" },
+
+    { "action": "shell", "resource": "php -l *", "effect": "allow" },
+    { "action": "shell", "resource": "php -v", "effect": "allow" },
+    { "action": "shell", "resource": "php -m", "effect": "allow" },
+    { "action": "shell", "resource": "vendor/bin/phpunit *", "effect": "allow" },
+    { "action": "shell", "resource": "vendor/bin/phpstan *", "effect": "allow" },
+    { "action": "shell", "resource": "vendor/bin/php-cs-fixer *", "effect": "allow" },
+    { "action": "shell", "resource": "composer validate *", "effect": "allow" },
+    { "action": "shell", "resource": "composer audit *", "effect": "allow" },
+    { "action": "shell", "resource": "composer dump-autoload *", "effect": "allow" },
+
+    // Nome do serviço fixo ("app"): um curinga no lugar dele liberaria `exec app sh -c "..."`.
+    { "action": "shell", "resource": "docker compose ps *", "effect": "allow" },
+    { "action": "shell", "resource": "docker compose logs *", "effect": "allow" },
+    { "action": "shell", "resource": "docker compose exec app vendor/bin/phpunit *", "effect": "allow" },
+    { "action": "shell", "resource": "docker compose exec app vendor/bin/phpstan *", "effect": "allow" },
+    { "action": "shell", "resource": "docker compose exec app vendor/bin/php-cs-fixer *", "effect": "allow" },
+    { "action": "shell", "resource": "docker compose exec app php -l *", "effect": "allow" },
+    { "action": "shell", "resource": "docker compose exec app composer validate *", "effect": "allow" },
+    { "action": "shell", "resource": "docker compose exec app composer audit *", "effect": "allow" },
+    { "action": "shell", "resource": "docker compose exec app composer dump-autoload *", "effect": "allow" },
+    { "action": "shell", "resource": "docker compose exec app composer migrate:status *", "effect": "allow" },
+
+    { "action": "shell", "resource": "pre-commit run *", "effect": "allow" },
+    { "action": "shell", "resource": "node --test .opencode/lib/secret-redactor/*", "effect": "allow" },
+
+    // --- Segredos: arquivos .env (o .env.example volta para "ask") ---
+    { "action": "shell", "resource": "*.env.*", "effect": "deny" },
+    { "action": "shell", "resource": "*.env.example", "effect": "ask" },
+    { "action": "shell", "resource": "*.env.example *", "effect": "ask" },
+    { "action": "shell", "resource": "*.env", "effect": "deny" },
+    { "action": "shell", "resource": "*.env *", "effect": "deny" },
+    { "action": "shell", "resource": "cp .env.example .env", "effect": "ask" },
+
+    // --- Segredos: variáveis de ambiente. O compose injeta o .env no container "app",
+    // então `env`, `docker inspect` e `getenv()` mostrariam as senhas do banco. ---
+    { "action": "shell", "resource": "env", "effect": "deny" },
+    { "action": "shell", "resource": "* env", "effect": "deny" },
+    { "action": "shell", "resource": "*printenv*", "effect": "deny" },
+    { "action": "shell", "resource": "*/proc/*environ*", "effect": "deny" },
+    { "action": "shell", "resource": "docker compose config*", "effect": "deny" },
+    { "action": "shell", "resource": "docker inspect*", "effect": "deny" },
+    { "action": "shell", "resource": "*getenv*", "effect": "deny" },
+    { "action": "shell", "resource": "*$_ENV*", "effect": "deny" },
+    { "action": "shell", "resource": "*$_SERVER*", "effect": "deny" },
+
+    // --- Segredos: chaves, credenciais e históricos ---
+    { "action": "shell", "resource": "*.pem*", "effect": "deny" },
+    { "action": "shell", "resource": "*.key", "effect": "deny" },
+    { "action": "shell", "resource": "*.key *", "effect": "deny" },
+    { "action": "shell", "resource": "*id_rsa*", "effect": "deny" },
+    { "action": "shell", "resource": "*id_ed25519*", "effect": "deny" },
+    { "action": "shell", "resource": "*id_ecdsa*", "effect": "deny" },
+    { "action": "shell", "resource": "*/.ssh/*", "effect": "deny" },
+    { "action": "shell", "resource": "*/.aws/*", "effect": "deny" },
+    { "action": "shell", "resource": "*.netrc*", "effect": "deny" },
+    { "action": "shell", "resource": "*auth.json*", "effect": "deny" },
+    { "action": "shell", "resource": "*.my.cnf*", "effect": "deny" },
+    { "action": "shell", "resource": "*.mysql_history*", "effect": "deny" },
+    { "action": "shell", "resource": "*.docker/config.json*", "effect": "deny" },
+    // `git diff --no-index` compara arquivos fora do git e viraria um `cat` liberado.
+    { "action": "shell", "resource": "*--no-index*", "effect": "deny" },
+
+    // --- Git destrutivo ---
+    { "action": "shell", "resource": "git push --force*", "effect": "deny" },
+    { "action": "shell", "resource": "git push -f*", "effect": "deny" },
+    { "action": "shell", "resource": "git push * --force*", "effect": "deny" },
+    { "action": "shell", "resource": "git push * -f*", "effect": "deny" },
+    { "action": "shell", "resource": "git reset --hard*", "effect": "deny" },
+    // `git clean -fdx` apagaria também o .env e o vendor/, que estão no .gitignore.
+    { "action": "shell", "resource": "git clean *", "effect": "deny" },
+
+    // --- Não deixar o agente desligar as verificações ---
+    { "action": "shell", "resource": "*--no-verify*", "effect": "deny" },
+    { "action": "shell", "resource": "git commit -n*", "effect": "deny" },
+    { "action": "shell", "resource": "git commit * -n *", "effect": "deny" },
+    { "action": "shell", "resource": "git commit * -n", "effect": "deny" },
+    { "action": "shell", "resource": "*SKIP=*", "effect": "deny" },
+    { "action": "shell", "resource": "*core.hooksPath*", "effect": "deny" },
+    { "action": "shell", "resource": "pre-commit uninstall*", "effect": "deny" },
+
+    { "action": "shell", "resource": "sudo *", "effect": "deny" },
+
+    // ---------------------------------------------------------------------------
+    // Leitura de arquivos
+    // ---------------------------------------------------------------------------
+    { "action": "read", "resource": "*.env", "effect": "deny" },
+    { "action": "read", "resource": "*.env.*", "effect": "deny" },
+    { "action": "read", "resource": "*.env.example", "effect": "allow" },
+    { "action": "read", "resource": "*.pem", "effect": "deny" },
+    { "action": "read", "resource": "*.key", "effect": "deny" },
+    { "action": "read", "resource": "*.p12", "effect": "deny" },
+    { "action": "read", "resource": "*.pfx", "effect": "deny" },
+    { "action": "read", "resource": "*id_rsa*", "effect": "deny" },
+    { "action": "read", "resource": "*id_ed25519*", "effect": "deny" },
+    { "action": "read", "resource": "*id_ecdsa*", "effect": "deny" },
+    { "action": "read", "resource": "*/.ssh/*", "effect": "deny" },
+    { "action": "read", "resource": "*/.aws/*", "effect": "deny" },
+    { "action": "read", "resource": "*.netrc", "effect": "deny" },
+    // Composer guarda tokens de repositórios privados em auth.json (no projeto ou em ~/.config/composer).
+    { "action": "read", "resource": "*auth.json", "effect": "deny" },
+    { "action": "read", "resource": "*.my.cnf", "effect": "deny" },
+    { "action": "read", "resource": "*.mysql_history", "effect": "deny" },
+    { "action": "read", "resource": "~/.docker/config.json", "effect": "deny" },
+
+    // ---------------------------------------------------------------------------
+    // Edição de arquivos
+    // ---------------------------------------------------------------------------
+    { "action": "edit", "resource": "*.env", "effect": "deny" },
+    { "action": "edit", "resource": "*.env.*", "effect": "deny" },
+    { "action": "edit", "resource": "*.env.example", "effect": "allow" },
+
+    // Dependências: editar o composer.json à mão contornaria o "ask" do `composer require`.
+    { "action": "edit", "resource": "composer.json", "effect": "ask" },
+    { "action": "edit", "resource": "composer.lock", "effect": "ask" },
+
+    // Migration já aplicada não se edita; cria-se outra. Pedir confirmação força essa revisão.
+    { "action": "edit", "resource": "database/migrations/*", "effect": "ask" },
+
+    // Arquivos que configuram as próprias proteções: o agente não pode afrouxá-los sem você ver.
+    { "action": "edit", "resource": "opencode.jsonc", "effect": "ask" },
+    { "action": "edit", "resource": ".opencode/*", "effect": "ask" },
+    { "action": "edit", "resource": "AGENTS.md", "effect": "ask" },
+    { "action": "edit", "resource": ".gitignore", "effect": "ask" },
+    { "action": "edit", "resource": ".pre-commit-config.yaml", "effect": "ask" },
+    { "action": "edit", "resource": ".gitleaks.toml", "effect": "ask" },
+    { "action": "edit", "resource": "phpstan.neon*", "effect": "ask" },
+    { "action": "edit", "resource": "phpstan-baseline.neon", "effect": "ask" },
+    { "action": "edit", "resource": ".php-cs-fixer*", "effect": "ask" },
+    { "action": "edit", "resource": "phpunit.xml*", "effect": "ask" },
+    { "action": "edit", "resource": ".github/workflows/*", "effect": "ask" },
+
+    // ---------------------------------------------------------------------------
+    // Fora do projeto: o padrão do OpenCode é liberar; aqui pergunta.
+    // ---------------------------------------------------------------------------
+    { "action": "external_directory", "resource": "*", "effect": "ask" },
+    { "action": "external_directory", "resource": "/tmp/opencode/*", "effect": "allow" }
+  ]
+}
