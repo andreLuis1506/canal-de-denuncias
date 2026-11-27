@@ -1,3 +1,14 @@
 /vendor/
 .env
+.env.*
+!.env.example
 AGENTS.md
+
+# Credenciais
+auth.json
+*.pem
+*.key
+*.p12
+*.pfx
+
+.opencode
