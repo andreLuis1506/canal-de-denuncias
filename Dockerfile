@@ -17,6 +17,10 @@ ENV APACHE_DOCUMENT_ROOT=/var/www/html/public
 RUN sed -ri -e 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/sites-available/*.conf \
     && sed -ri -e 's!/var/www/!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/apache2.conf /etc/apache2/conf-available/*.conf
 
+# Front Controller: toda URL que não for um arquivo real cai no public/index.php.
+COPY docker/apache/front-controller.conf /etc/apache2/conf-available/front-controller.conf
+RUN a2enconf front-controller
+
 WORKDIR /var/www/html
 
 # O script fica FORA de /var/www/html porque essa pasta é sobrescrita pelo
