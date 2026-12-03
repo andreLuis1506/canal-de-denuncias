@@ -1,0 +1,8 @@
+parameters:
+    # Nível 0 (frouxo) a 10 (rigoroso). Começamos no 6 (exige tipos em
+    # parâmetros/retornos e PHPDoc de arrays) e só sobe, nunca desce.
+    level: 6
+    paths:
+        - src
+        - tests
+        - public

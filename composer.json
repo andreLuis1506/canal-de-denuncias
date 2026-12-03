@@ -3,6 +3,7 @@
     "description": "Sistema web para registro, gerenciamento e acompanhamento de denúncias.",
     "type": "project",
     "require": {
+        "php": "^8.5",
         "robmorgan/phinx": "^0.16.12"
     },
     "require-dev": {
@@ -14,7 +15,14 @@
         "migrate": "phinx migrate",
         "migrate:rollback": "phinx rollback",
         "migrate:status": "phinx status",
-        "seed": "phinx seed:run"
+        "seed": "phinx seed:run",
+        "cs": "php-cs-fixer fix --dry-run --diff",
+        "cs:fix": "php-cs-fixer fix",
+        "stan": "phpstan analyse --memory-limit=1G",
+        "check": [
+            "@cs",
+            "@stan"
+        ]
     },
     "license": "proprietary",
     "autoload": {

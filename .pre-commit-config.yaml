@@ -32,3 +32,21 @@ repos:
         language: system
         entry: php -l
         types: [php]
+
+      # Só checa (--dry-run), não reescreve arquivos no meio do commit.
+      # Para corrigir: `composer cs:fix` (ou salvar no editor).
+      # --path-mode=intersection: analisa apenas os arquivos do commit.
+      - id: php-cs-fixer
+        name: php-cs-fixer (estilo PER-CS)
+        language: system
+        entry: vendor/bin/php-cs-fixer fix --dry-run --diff --config=.php-cs-fixer.dist.php --path-mode=intersection --
+        types: [php]
+
+      # Análise estática do projeto inteiro: uma mudança num arquivo pode
+      # quebrar tipos em outro, por isso não recebe a lista de arquivos.
+      - id: phpstan
+        name: phpstan (análise estática)
+        language: system
+        entry: vendor/bin/phpstan analyse --memory-limit=1G --no-progress
+        types: [php]
+        pass_filenames: false

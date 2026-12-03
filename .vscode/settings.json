@@ -1,0 +1,18 @@
+{
+  // Formatar ao salvar, só para PHP
+  "[php]": {
+    "editor.defaultFormatter": "junstyle.php-cs-fixer",
+    "editor.formatOnSave": true
+  },
+
+  // Caminho RELATIVO: a extensão procura em .vscode/ e na raiz do projeto.
+  // (Ela não expande ${workspaceFolder} neste campo; com isso o config era
+  // ignorado e caía no preset padrão @PSR12.)
+  "php-cs-fixer.config": ".php-cs-fixer.dist.php",
+  "php-cs-fixer.onsave": false,        // evita rodar duas vezes (o formatOnSave já chama)
+  "php-cs-fixer.allowRisky": true      // necessário porque o seu config usa regras "risky"
+
+  // php-cs-fixer.executablePath não é definido aqui de propósito: depende de
+  // como o PHP está instalado em cada máquina (local, Docker, toolbox). Na
+  // máquina do André ele fica nas User Settings, apontando para um wrapper.
+}

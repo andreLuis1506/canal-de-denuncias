@@ -12,8 +12,7 @@ final readonly class JsonResponse
     public function __construct(
         public array $data,
         public int $status = 200,
-    ) {
-    }
+    ) {}
 
     /**
      * @param array<string, string> $errors campo => mensagem

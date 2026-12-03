@@ -26,7 +26,8 @@ final class Connection
         int $port,
         string $database,
         string $user,
-        #[SensitiveParameter] string $password,
+        #[SensitiveParameter]
+        string $password,
     ): PDO {
         $dsn = sprintf('mysql:host=%s;port=%d;dbname=%s;charset=utf8mb4', $host, $port, $database);
 
