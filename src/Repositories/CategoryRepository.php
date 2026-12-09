@@ -6,12 +6,12 @@ namespace Andre\CanalDeDenuncias\Repositories;
 
 use PDO;
 
-final class CategoryRepository
+final readonly class CategoryRepository
 {
-    public function __construct(private PDO $pdo) {}
+    public function __construct(private readonly PDO $pdo) {}
 
     /**
-     * Informa se a cateria existe e está ativa.
+     * Informa se a categoria existe e está ativa.
      */
     public function existNActive(int $id): bool
     {
